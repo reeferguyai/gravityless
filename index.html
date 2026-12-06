@@ -1,648 +1,276 @@
 <!DOCTYPE html>
-<html lang="en-US" dir="ltr" class="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <title>Ganjagoddessai — The Universal Voice AI Budtender &amp; Spatial Ghost Commerce Engine</title>
-  
-  <!-- Primary Meta Tags -->
-  <meta name="description" content="Next-generation zero-inventory eco-friendly ghost marketplace, WebXR 3D bong &amp; sticker design studio, and AI Budtender engineered by The Tek Whisperer.">
-  <meta name="keywords" content="Ganjagoddessai, GanjaGuru, ReeferDude, AI Budtender, Ghost Commerce, WebXR Cannabis Engine, 3DPoD, PoD, Sustainable Hemp, Spatial Computing">
-  <meta name="author" content="Raymond Meadows (The Tek Whisperer)">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <link rel="canonical" href="https://ganjagoddessai.com/">
-  <meta name="theme-color" content="#00D26A">
-  <meta name="color-scheme" content="dark light">
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            cannabis: {
-              50: '#e6f4ed',
-              500: '#00D26A',
-              600: '#00a853',
-              900: '#0f291e',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
-  <!-- Three.js for 3D & WebXR Spatial Rendering -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-  <style>
-    @keyframes floatOrb {
-      0%, 100% { transform: translateY(0px) scale(1) rotate(0deg); }
-      50% { transform: translateY(-16px) scale(1.06) rotate(3deg); }
-    }
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 0.4; filter: drop-shadow(0 0 15px rgba(0,210,106,0.4)); }
-      50% { opacity: 0.8; filter: drop-shadow(0 0 35px rgba(0,210,106,0.8)); }
-    }
-    @keyframes matrixScan {
-      0% { transform: translateY(-100%); }
-      100% { transform: translateY(1000%); }
-    }
-    .floating-orb {
-      animation: floatOrb 6s ease-in-out infinite;
-    }
-    .pulse-glow {
-      animation: pulseGlow 4s ease-in-out infinite;
-    }
-    .matrix-line {
-      animation: matrixScan 4s linear infinite;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #090d0b;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #00D26A;
-      border-radius: 3px;
-    }
-  </style>
-</head>
-<body class="bg-black text-white min-h-screen overflow-hidden font-sans select-none flex flex-col justify-between">
-
-  <!-- ACCESSIBILITY SKIP LINK -->
-  <a href="#ai-search-input" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-emerald-500 focus:text-black focus:p-3 focus:rounded-md">Skip to AI Command Input</a>
-
-  <!-- AGE GATE OVERLAY (21+ Verification) -->
-  <div id="age-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-2xl transition-opacity duration-700" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
-    <div class="max-w-md w-full mx-4 p-8 bg-zinc-900/90 border border-emerald-500/40 rounded-3xl shadow-2xl shadow-emerald-500/30 text-center relative overflow-hidden">
-      <div class="absolute -top-12 -left-12 w-32 h-32 bg-emerald-500/20 rounded-full blur-2xl"></div>
-      <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-green-500/20 rounded-full blur-2xl"></div>
-      
-      <!-- Cannabis Leaf Logo Emblem -->
-      <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-emerald-400 to-green-600 rounded-2xl flex items-center justify-center shadow-[0_0_20px_rgba(0,210,106,0.6)] animate-pulse">
-        <svg class="w-12 h-12 text-black" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L9 8H4L7 12L5 19L12 15L19 19L17 12L20 8H15L12 2Z"/></svg>
-      </div>
-      
-      <h2 id="age-gate-title" class="text-3xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-green-300 to-teal-400 uppercase font-mono">Ganjagoddessai</h2>
-      <p class="text-zinc-400 text-sm mt-2 mb-6">
-        Welcome to the ultimate AI-powered, zero-inventory eco ghost marketplace. You must be 21 or older to enter this spatial session.
-      </p>
-
-      <div class="space-y-3">
-        <button id="btn-enter" class="w-full py-4 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-black font-black text-lg rounded-2xl shadow-lg shadow-emerald-500/40 transform hover:scale-105 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-emerald-400">
-          🌿 I am 21+ — Enter Marketplace
-        </button>
-        <button id="btn-exit" class="w-full py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold text-sm rounded-2xl border border-zinc-700 transition-all">
-          Exit
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CANVAS LAYER FOR 3D SPATIAL & SMOKE PARTICLES -->
-  <canvas id="canvas-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
-
-  <!-- TOP HEADER CONTAINER -->
-  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 pointer-events-auto bg-black/50 backdrop-blur-xl border-b border-emerald-500/30 shadow-[0_4px_30px_rgba(0,0,0,0.8)]">
-    <!-- LOGO & BRAND -->
-    <div class="flex items-center space-x-3 group cursor-pointer" onclick="toggleDashboardDrawer()">
-      <div class="w-11 h-11 bg-emerald-500/20 border-2 border-emerald-400/60 rounded-2xl flex items-center justify-center shadow-[0_0_15px_rgba(0,210,106,0.6)] group-hover:rotate-12 transition-all">
-        <svg class="w-6 h-6 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L9 8H4L7 12L5 19L12 15L19 19L17 12L20 8H15L12 2Z"/></svg>
-      </div>
-      <div>
-        <span class="text-lg font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-300 block font-mono">GANJAGODDESSAI</span>
-        <span class="text-[10px] text-emerald-500 tracking-wider block font-mono">THE TEK WHISPERER ECO-SYSTEM</span>
-      </div>
-    </div>
-
-    <!-- CENTRAL STATUS TICKER -->
-    <div class="hidden md:flex items-center space-x-2 bg-zinc-900/80 border border-emerald-500/30 px-4 py-1.5 rounded-full text-xs font-mono text-emerald-300 shadow-[0_0_10px_rgba(0,210,106,0.2)]">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-      <span>AI Budtender Online • Zero Inventory Ghost Commerce Active</span>
-    </div>
-
-    <!-- CONTROLS & LANGUAGE -->
-    <div class="flex items-center space-x-3">
-      <button id="btn-toggle-dashboard" onclick="toggleDashboardDrawer()" class="px-3 py-1.5 bg-zinc-900/90 hover:bg-zinc-800 border border-emerald-500/40 rounded-xl text-xs font-bold text-emerald-300 transition-all flex items-center space-x-1 shadow-[0_0_10px_rgba(0,210,106,0.2)]">
-        <span>📊 Analytics &amp; Nodes</span>
-      </button>
-      <button id="btn-toggle-ar" class="px-3 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/40 border border-emerald-500/50 rounded-xl text-xs font-bold text-emerald-300 transition-all flex items-center space-x-1.5 shadow-[0_0_10px_rgba(0,210,106,0.2)]">
-        <span>🪐 WebXR AR/VR</span>
-      </button>
-      <select id="lang-select" class="bg-zinc-900/90 border border-emerald-500/40 text-emerald-300 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none cursor-pointer">
-        <option value="en-US">🇺🇸 EN</option>
-        <option value="es-ES">🇪🇸 ES</option>
-        <option value="fr-FR">🇫🇷 FR</option>
-      </select>
-    </div>
-  </header>
-
-  <!-- SIDEBAR ANALYTICS / GHOST COMMERCE DRAWER -->
-  <aside id="dashboard-drawer" class="fixed top-20 right-[-420px] w-96 h-[calc(100vh-140px)] z-40 bg-zinc-950/95 border-l border-emerald-500/40 backdrop-blur-2xl shadow-2xl p-6 transition-all duration-500 overflow-y-auto flex flex-col justify-between">
-    <div>
-      <div class="flex items-center justify-between pb-4 border-b border-zinc-800 mb-4">
-        <h3 class="text-sm font-black font-mono text-emerald-400 uppercase tracking-widest flex items-center gap-2">
-          <span>⚡ Ghost Engine Telemetry</span>
-        </h3>
-        <button onclick="toggleDashboardDrawer()" class="text-zinc-400 hover:text-white font-bold">✕</button>
-      </div>
-
-      <!-- Live Stats Grid -->
-      <div class="grid grid-cols-2 gap-3 mb-6">
-        <div class="bg-zinc-900/80 p-3 rounded-2xl border border-emerald-500/20">
-          <span class="text-[10px] text-zinc-400 block font-mono">ACTIVE MESH NODES</span>
-          <span class="text-xl font-black text-emerald-400 font-mono">1,482</span>
-        </div>
-        <div class="bg-zinc-900/80 p-3 rounded-2xl border border-emerald-500/20">
-          <span class="text-[10px] text-zinc-400 block font-mono">ZERO-STOCK SKUS</span>
-          <span class="text-xl font-black text-green-400 font-mono">340+</span>
-        </div>
-        <div class="bg-zinc-900/80 p-3 rounded-2xl border border-emerald-500/20">
-          <span class="text-[10px] text-zinc-400 block font-mono">AR SESSIONS</span>
-          <span class="text-xl font-black text-teal-400 font-mono">89.4K</span>
-        </div>
-        <div class="bg-zinc-900/80 p-3 rounded-2xl border border-emerald-500/20">
-          <span class="text-[10px] text-zinc-400 block font-mono">CARBON OFFSET</span>
-          <span class="text-xl font-black text-emerald-300 font-mono">1.2T</span>
-        </div>
-      </div>
-
-      <!-- Active AI Budtender Presets -->
-      <h4 class="text-xs font-bold text-zinc-300 uppercase font-mono mb-3">Instant Strain &amp; Gear AI Prompts</h4>
-      <div class="space-y-2">
-        <button onclick="setAiPrompt('Design a neon-glow hemp bong with biometric LED temperature sensor')" class="w-full text-left p-2.5 bg-zinc-900 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-xl text-xs text-emerald-300 transition-all font-mono">
-          🌿 Biometric Hemp Bong Customizer
-        </button>
-        <button onclick="setAiPrompt('Generate a zero-inventory organic pre-roll tin with custom holo-sticker')" class="w-full text-left p-2.5 bg-zinc-900 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-xl text-xs text-emerald-300 transition-all font-mono">
-          🧪 Holo-Sticker Organic Pre-Roll Tin
-        </button>
-        <button onclick="setAiPrompt('Build a modular hydroponic grow tent climate controller UI')" class="w-full text-left p-2.5 bg-zinc-900 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-xl text-xs text-emerald-300 transition-all font-mono">
-          ⛺ Hydroponic Climate Controller
-        </button>
-      </div>
-    </div>
-
-    <div class="mt-6 pt-4 border-t border-zinc-800 text-center">
-      <span class="text-[10px] text-zinc-500 font-mono">Secured by Supabase &amp; Vercel Edge Network</span>
-    </div>
-  </aside>
-
-  <!-- MAIN SPATIAL WEBXR & INTERACTION AREA -->
-  <main class="relative w-full h-screen flex flex-col items-center justify-center z-10 pointer-events-none px-4 pt-20 pb-28">
-    
-    <!-- CENTRAL 3D / AR PREVIEW CONTAINER -->
-    <div id="spatial-workspace" class="relative w-full max-w-4xl h-[58vh] flex items-center justify-center pointer-events-auto">
-      <!-- 3D WebGL Canvas or Interactive Bong / Sticker Customizer View -->
-      <div id="three-container" class="absolute inset-0 rounded-3xl border border-emerald-500/40 bg-zinc-950/70 backdrop-blur-2xl overflow-hidden shadow-[0_0_60px_rgba(0,210,106,0.2)] flex flex-col items-center justify-center">
-        
-        <!-- Interactive 3D Product Mockup Preview State -->
-        <div id="product-preview-card" class="text-center p-8 transition-all duration-500 z-10">
-          <div class="w-40 h-40 mx-auto mb-6 bg-gradient-to-tr from-emerald-500/20 via-teal-500/30 to-green-500/20 rounded-full border-2 border-emerald-400/60 flex items-center justify-center shadow-[0_0_40px_rgba(0,210,106,0.5)] floating-orb cursor-pointer pulse-glow" title="Click to spin 3D Model" onclick="spinModelQuickly()">
-            <svg class="w-24 h-24 text-emerald-400 drop-shadow-[0_0_15px_#00D26A]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"></path></svg>
-          </div>
-          <h3 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-green-400 to-teal-300 tracking-wider font-mono">ECO-FRIENDLY HEMP BONG &amp; DECAL STUDIO</h3>
-          <p class="text-zinc-300 text-xs sm:text-sm mt-2 max-w-lg mx-auto font-medium leading-relaxed">
-            Interact, spin, customize biodegradable parts, and apply custom stickers in real-time. Zero inventory, 100% sustainable 3D PoD.
-          </p>
-          <div class="mt-6 flex justify-center gap-4">
-            <button onclick="customizeBongBase()" class="px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-black text-xs font-black tracking-wide rounded-xl shadow-lg shadow-emerald-500/30 transform hover:scale-105 transition-all">✨ Customize Base</button>
-            <button onclick="addEcoDecal()" class="px-5 py-2.5 bg-zinc-900/90 hover:bg-zinc-800 border border-emerald-500/50 text-emerald-300 text-xs font-black tracking-wide rounded-xl shadow-lg transition-all">🎨 Add Eco-Decal</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ZERO-GRAVITY SMOKE-SPAWNED FLOATING NAVIGATION ORBS CONTAINER -->
-    <div id="smoke-nodes-container" class="absolute inset-0 pointer-events-none z-20 overflow-hidden" aria-label="Floating smoke-generated navigation icons"></div>
-  </main>
-
-  <!-- BOTTOM FIXED CONTROL BAR (VOICE, TEXT INPUT, FILE BROWSER, HISTORY, UPLOAD) -->
-  <footer id="search-bar-container" class="fixed bottom-0 left-0 right-0 z-30 p-4 bg-gradient-to-t from-black via-black/95 to-transparent flex flex-col items-center pointer-events-auto">
-    
-    <!-- AI Response / File Analysis Box (Dynamic feedback overlay) -->
-    <div id="ai-feedback-box" class="w-full max-w-3xl mb-2 px-5 py-3 bg-zinc-900/95 border border-emerald-500/50 rounded-2xl text-xs text-emerald-300 font-mono shadow-[0_0_25px_rgba(0,210,106,0.25)] flex items-center justify-between backdrop-blur-2xl hidden">
-      <span id="ai-feedback-text">⚡ GanjaGuru AI: Ready for your command, voice, or dropped file...</span>
-      <button onclick="document.getElementById('ai-feedback-box').classList.add('hidden')" class="text-zinc-400 hover:text-white px-2 font-bold">✕</button>
-    </div>
-
-    <!-- COMMAND & ACTION BAR -->
-    <form id="bot-search-form" class="max-w-3xl w-full bg-zinc-950/90 border-2 border-emerald-500/70 rounded-full shadow-[0_0_40px_rgba(0,210,106,0.4)] backdrop-blur-2xl p-2.5 flex items-center space-x-2 sm:space-x-3">
-      
-      <!-- 1. Voice Control Button (Cannabis Leaf Shaped) -->
-      <button type="button" id="btn-mic" title="Voice Budtender Command" class="p-3 bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-400 border border-emerald-500/60 rounded-full focus:outline-none transition-all shadow-[0_0_15px_rgba(0,210,106,0.5)] transform hover:scale-110">
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L9 8H4L7 12L5 19L12 15L19 19L17 12L20 8H15L12 2Z"/></svg>
-      </button>
-
-      <!-- 2. Text Input Box with Enter Support -->
-      <div class="relative flex-grow">
-        <label for="ai-search-input" class="sr-only">Ask GanjaGuru AI Budtender or type command</label>
-        <input type="text" id="ai-search-input" placeholder="Type or speak your cannabis product vision, e.g. 'Build a green biodegradable bong with neon leaf decal'..." class="w-full bg-transparent text-white text-xs sm:text-sm placeholder-zinc-400 focus:outline-none px-2 font-medium">
-      </div>
-
-      <!-- Send Button inside input bar -->
-      <button type="submit" id="btn-send-text" title="Send Command" class="p-3 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 text-black rounded-full transition-all shadow-md transform hover:scale-110">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18"></path></svg>
-      </button>
-
-      <!-- Divider -->
-      <div class="h-6 w-px bg-zinc-800"></div>
-
-      <!-- 3. File System Browser Button (Bud Cluster Icon) -->
-      <button type="button" id="btn-browse-fs" title="Browse Local Workspace &amp; Drive" class="p-2.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-emerald-500/50 text-emerald-400 rounded-full transition-all flex items-center justify-center transform hover:scale-110">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
-      </button>
-
-      <!-- 4. History Button (Coiled Stem Icon) -->
-      <button type="button" id="btn-history" title="View Concept History &amp; Scores" class="p-2.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-emerald-500/50 text-emerald-400 rounded-full transition-all flex items-center justify-center transform hover:scale-110">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-      </button>
-
-      <!-- 5. Upload Button (Seed Pod Icon) -->
-      <label for="file-upload-input" title="Upload File for AI Analysis" class="p-2.5 bg-emerald-500/20 hover:bg-emerald-500/40 border border-emerald-500/60 text-emerald-300 rounded-full cursor-pointer transition-all flex items-center justify-center shadow-[0_0_12px_rgba(0,210,106,0.3)] transform hover:scale-110">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-        <input type="file" id="file-upload-input" class="hidden">
-      </label>
-
-    </form>
-    
-    <!-- Footer Credits -->
-    <div class="mt-2.5 text-[10px] text-zinc-400 font-mono tracking-widest text-center uppercase">
-      GANJAGODDESSAI • ZERO INVENTORY • ECO 3D POD • POWERED BY THE TEK WHISPERER
-    </div>
-  </footer>
-
-  <!-- ADVANCED WEBXR & THREE.JS 3D / AR ENGINE + MULTIMODAL AI SPEECH & BRAIN ENGINE -->
-  <script>
-    // Global helper functions for UI drawers & prompts
-    function toggleDashboardDrawer() {
-      const drawer = document.getElementById('dashboard-drawer');
-      if (drawer) {
-        if (drawer.style.right === '0px') {
-          drawer.style.right = '-420px';
-        } else {
-          drawer.style.right = '0px';
-        }
-      }
-    }
-
-    function setAiPrompt(text) {
-      const input = document.getElementById('ai-search-input');
-      if (input) {
-        input.value = text;
-        input.focus();
-      }
-      toggleDashboardDrawer();
-    }
-
-    let bongMesh, sceneRef, rendererRef;
-    function spinModelQuickly() {
-      if (bongMesh) {
-        bongMesh.rotation.y += Math.PI / 2;
-      }
-    }
-
-    function customizeBongBase() {
-      const feedbackBox = document.getElementById('ai-feedback-box');
-      const feedbackText = document.getElementById('ai-feedback-text');
-      if (feedbackBox && feedbackText) {
-        feedbackBox.classList.remove('hidden');
-        feedbackText.textContent = `✨ Hemp base material updated to Recycled Ocean Bio-Plastics. Zero inventory order queued!`;
-      }
-      if (bongMesh) {
-        bongMesh.material.color.setHex(Math.random() > 0.5 ? 0x00ff88 : 0x00cc44);
-      }
-    }
-
-    function addEcoDecal() {
-      const feedbackBox = document.getElementById('ai-feedback-box');
-      const feedbackText = document.getElementById('ai-feedback-text');
-      if (feedbackBox && feedbackText) {
-        feedbackBox.classList.remove('hidden');
-        feedbackText.textContent = `🎨 Holographic 'Tek Whisperer' leaf decal mapped to 3D UV coordinates successfully!`;
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      // 1. Age Gate Verification
-      const ageGate = document.getElementById('age-gate');
-      const btnEnter = document.getElementById('btn-enter');
-      const btnExit = document.getElementById('btn-exit');
-
-      if (localStorage.getItem('ganjagoddessai_verified') === 'true') {
-        if (ageGate) ageGate.classList.add('hidden');
-      }
-
-      if (btnEnter) {
-        btnEnter.addEventListener('click', () => {
-          localStorage.setItem('ganjagoddessai_verified', 'true');
-          if (ageGate) {
-            ageGate.style.opacity = '0';
-            setTimeout(() => ageGate.classList.add('hidden'), 700);
-          }
-        });
-      }
-
-      if (btnExit) {
-        btnExit.addEventListener('click', () => {
-          window.location.href = 'https://google.com';
-        });
-      }
-
-      // 2. Interactive Smoke & Starry Canvas Background Engine
-      const canvas = document.getElementById('canvas-bg');
-      const ctx = canvas.getContext('2d');
-      let width = (canvas.width = window.innerWidth);
-      let height = (canvas.height = window.innerHeight);
-
-      window.addEventListener('resize', () => {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-      });
-
-      const particles = Array.from({ length: 95 }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 4 + 1,
-        vx: (Math.random() - 0.5) * 0.5,
-        vy: -Math.random() * 1.8 - 0.4,
-        alpha: Math.random() * 0.7 + 0.2,
-        color: Math.random() > 0.2 ? '#00D26A' : '#ffffff'
-      }));
-
-      function animateCanvas() {
-        ctx.clearRect(0, 0, width, height);
-        particles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.y < 0) {
-            p.y = height;
-            p.x = Math.random() * width;
-          }
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = p.alpha;
-          ctx.fill();
-        });
-        requestAnimationFrame(animateCanvas);
-      }
-      animateCanvas();
-
-      // 3. Smoke-Spawned & Colliding Zero-Gravity Floating Navigation Orbs Engine
-      const container = document.getElementById('smoke-nodes-container');
-      const navItems = [
-        { name: 'AI Budtender', url: '#budtender', icon: '🌿' },
-        { name: 'Custom Bong 3D', url: '#bong-studio', icon: '🧪' },
-        { name: 'Eco Decal PoD', url: '#decal-pod', icon: '🎨' },
-        { name: 'Ghost Delivery', url: '#delivery', icon: '🚀' },
-        { name: 'Grow Tent AR', url: '#grow-ar', icon: '⛺' }
-      ];
-
-      const nodes = [];
-      const originX = window.innerWidth / 2;
-      const originY = window.innerHeight / 2 - 50;
-
-      navItems.forEach((item, index) => {
-        const el = document.createElement('div');
-        el.className = 'absolute pointer-events-auto flex flex-col items-center group cursor-grab active:cursor-grabbing';
-        el.style.width = '75px';
-        el.style.height = '85px';
-        el.innerHTML = `
-          <div class="w-14 h-14 bg-zinc-900/90 border-2 border-emerald-400 rounded-2xl flex items-center justify-center shadow-[0_0_20px_rgba(0,210,106,0.6)] group-hover:scale-125 transition-transform backdrop-blur-md text-2xl">
-            ${item.icon}
-          </div>
-          <span class="text-[10px] font-bold text-emerald-300 mt-1 bg-black/80 px-2 py-0.5 rounded backdrop-blur border border-emerald-500/30 whitespace-nowrap font-mono">${item.name}</span>
-        `;
-        container.appendChild(el);
-
-        const angle = (index / navItems.length) * Math.PI * 2;
-        const speed = Math.random() * 1.2 + 0.8;
-
-        const node = {
-          el,
-          x: originX + (Math.cos(angle) * 160),
-          y: originY + (Math.sin(angle) * 120),
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          radius: 35,
-          isHeld: false,
-          url: item.url
-        };
-
-        let startX, startY, pointerId;
-        el.addEventListener('pointerdown', e => {
-          node.isHeld = true;
-          pointerId = e.pointerId;
-          el.setPointerCapture(pointerId);
-          startX = e.clientX;
-          startY = e.clientY;
-          node.vx = 0;
-          node.vy = 0;
-        });
-
-        el.addEventListener('pointermove', e => {
-          if (!node.isHeld) return;
-          const dx = e.clientX - startX;
-          const dy = e.clientY - startY;
-          startX = e.clientX;
-          startY = e.clientY;
-          node.x += dx;
-          node.y += dy;
-          node.vx = dx * 0.45;
-          node.vy = dy * 0.45;
-        });
-
-        el.addEventListener('pointerup', e => {
-          if (!node.isHeld) return;
-          node.isHeld = false;
-          el.releasePointerCapture(pointerId);
-        });
-
-        nodes.push(node);
-      });
-
-      function updatePhysics() {
-        const maxX = window.innerWidth - 80;
-        const maxY = window.innerHeight - 150;
-
-        nodes.forEach((node, i) => {
-          if (!node.isHeld) {
-            node.x += node.vx;
-            node.y += node.vy;
-
-            node.vx *= 0.99;
-            node.vy *= 0.99;
-
-            if (node.x < 20) { node.x = 20; node.vx *= -1; }
-            if (node.x > maxX) { node.x = maxX; node.vx *= -1; }
-            if (node.y < 80) { node.y = 80; node.vy *= -1; }
-            if (node.y > maxY) { node.y = maxY; node.vy *= -1; }
-
-            for (let j = i + 1; j < nodes.length; j++) {
-              const other = nodes[j];
-              const dx = other.x - node.x;
-              const dy = other.y - node.y;
-              const dist = Math.hypot(dx, dy);
-              const minDist = node.radius + other.radius;
-
-              if (dist < minDist) {
-                const overlap = 0.5 * (minDist - dist);
-                const nx = dx / (dist || 1);
-                const ny = dy / (dist || 1);
-
-                if (!node.isHeld) { node.x -= nx * overlap; node.y -= ny * overlap; }
-                if (!other.isHeld) { other.x += nx * overlap; other.y += ny * overlap; }
-
-                const kx = node.vx - other.vx;
-                const ky = node.vy - other.vy;
-                const p = 2 * (nx * kx + ny * ky) / 2;
-
-                if (!node.isHeld) { node.vx -= p * nx * 0.85; node.vy -= p * ny * 0.85; }
-                if (!other.isHeld) { other.vx += p * nx * 0.85; other.vy += p * ny * 0.85; }
-              }
-            }
-          }
-          node.el.style.transform = `translate(${node.x}px, ${node.y}px)`;
-        });
-        requestAnimationFrame(updatePhysics);
-      }
-      updatePhysics();
-
-      // 4. Advanced Three.js 3D WebGL Viewer Integration inside the Studio Container
-      const threeContainer = document.getElementById('three-container');
-      
-      function initThreeScene() {
-        if (!threeContainer) return;
-        
-        sceneRef = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(45, threeContainer.clientWidth / threeContainer.clientHeight, 0.1, 1000);
-        camera.position.z = 6;
-
-        rendererRef = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        rendererRef.setSize(threeContainer.clientWidth, threeContainer.clientHeight);
-        rendererRef.setPixelRatio(window.devicePixelRatio);
-        
-        rendererRef.domElement.id = 'three-canvas';
-        rendererRef.domElement.style.position = 'absolute';
-        rendererRef.domElement.style.inset = '0';
-        rendererRef.domElement.style.zIndex = '0';
-        rendererRef.domElement.style.pointerEvents = 'auto';
-        threeContainer.appendChild(rendererRef.domElement);
-
-        // Create a stylized biodegradable hemp bong 3D geometry representation
-        const geometry = new THREE.CylinderGeometry(0.6, 1.2, 3.5, 32);
-        const material = new THREE.MeshStandardMaterial({ 
-          color: 0x00D26A, 
-          roughness: 0.3, 
-          metalness: 0.8,
-          wireframe: false 
-        });
-        bongMesh = new THREE.Mesh(geometry, material);
-        sceneRef.add(bongMesh);
-
-        // Add lighting
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
-        sceneRef.add(ambientLight);
-
-        const pointLight = new THREE.PointLight(0x00D26A, 2, 50);
-        pointLight.position.set(5, 5, 5);
-        sceneRef.add(pointLight);
-
-        function animateThree() {
-          requestAnimationFrame(animateThree);
-          if (bongMesh) {
-            bongMesh.rotation.y += 0.008;
-            bongMesh.rotation.x = Math.sin(Date.now() * 0.002) * 0.1;
-          }
-          rendererRef.render(sceneRef, camera);
-        }
-        animateThree();
-      }
-      initThreeScene();
-
-      // 5. Command Form & File Upload Handlers with Dopamine Feedback
-      const form = document.getElementById('bot-search-form');
-      const input = document.getElementById('ai-search-input');
-      const feedbackBox = document.getElementById('ai-feedback-box');
-      const feedbackText = document.getElementById('ai-feedback-text');
-      const fileInput = document.getElementById('file-upload-input');
-
-      if (form) {
-        form.addEventListener('submit', e => {
-          e.preventDefault();
-          const query = input.value.trim();
-          if (query) {
-            feedbackBox.classList.remove('hidden');
-            feedbackText.textContent = `⚡ GanjaGuru AI: Processing command -> "${query}" ... Auto-procuring eco materials & dispatching 3DPoD queue!`;
-            input.value = '';
-          }
-        });
-      }
-
-      if (fileInput) {
-        fileInput.addEventListener('change', (e) => {
-          const file = e.target.files[0];
-          if (file) {
-            feedbackBox.classList.remove('hidden');
-            feedbackText.textContent = `📂 Analyzed uploaded file: "${file.name}" (${Math.round(file.size/1024)} KB). Purpose: 3D model / decal mapping. Automated ghost drop-shipping pipeline engaged!`;
-          }
-        });
-      }
-
-      // Voice Button Speech Recognition integration (Web Speech API)
-      const btnMic = document.getElementById('btn-mic');
-      if (btnMic) {
-        btnMic.addEventListener('click', () => {
-          feedbackBox.classList.remove('hidden');
-          if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const recognition = new SpeechRecognition();
-            recognition.lang = 'en-US';
-            recognition.start();
-            feedbackText.textContent = `🎙️ Listening... Speak your cannabis design or ghost commerce command, family!`;
-            
-            recognition.onresult = (event) => {
-              const speechToText = event.results[0][0].transcript;
-              feedbackText.textContent = `🎙️ Heard: "${speechToText}" — Executing neural AI command...`;
-              input.value = speechToText;
-            };
-          } else {
-            feedbackText.textContent = `🎙️ Voice listening active (Simulation mode): Ready for your voice command!`;
-          }
-        });
-      }
-
-      // Browser FS simulation
-      const btnBrowse = document.getElementById('btn-browse-fs');
-      if (btnBrowse) {
-        btnBrowse.addEventListener('click', () => {
-          feedbackBox.classList.remove('hidden');
-          feedbackText.textContent = `📁 Workspace Virtual Drive opened: /workspace/ganjagoddessai/assets/ (Ready for local file ingestion & WebXR preview)`;
-        });
-      }
-
-      // History button simulation
-      const btnHistory = document.getElementById('btn-history');
-      if (btnHistory) {
-        btnHistory.addEventListener('click', () => {
-          feedbackBox.classList.remove('hidden');
-          feedbackText.textContent = `🕒 Loaded concept history: 3 custom hemp bongs designed, 2 eco decals mapped, zero inventory items stored, $420 ghost commission credited.`;
-        });
-      }
-
-      // WebXR AR Toggle simulation
-      const btnToggleAr = document.getElementById('btn-toggle-ar');
-      if (btnToggleAr) {
-        btnToggleAr.addEventListener('click', () => {
-          feedbackBox.classList.remove('hidden');
-          feedbackText.textContent = `🪐 WebXR AR Session requested: Point your camera at any surface to place your custom 3D biodegradable bong in your real-world space!`;
-        });
-      }
-    });
-  </script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReeferDude.com – Cannabis Grow Tools, Custom Gear Designer &amp; Smoke Shop Finder</title>
+<meta name="description" content="ReeferDude is your one-stop cannabis and hemp hub: design custom bongs and decals, plan a grow room, learn the basics and find gear from trusted shops. 18+.">
+<link rel="canonical" href="https://reeferdude.com/">
+<meta property="og:title" content="ReeferDude.com – Seed to Smoke, One Stop"><meta property="og:description" content="Design it. Plan it. Find it. Cannabis tools and gear in one place."><meta property="og:type" content="website"><meta property="og:url" content="https://reeferdude.com/">
+<meta name="theme-color" content="#070510">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><meta name="author" content="ReeferDude"><meta name="application-name" content="ReeferDude"><meta name="format-detection" content="telephone=no">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ReeferDude.com – Seed to Smoke, One Stop"><meta name="twitter:description" content="Design it. Plan it. Find it. Cannabis tools and gear in one place."><meta property="og:image" content="https://reeferdude.com/og.png"><meta property="og:site_name" content="ReeferDude"><meta property="og:locale" content="en_US"><meta name="twitter:image" content="https://reeferdude.com/og.png">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon.svg"><link rel="alternate" hreflang="en-us" href="https://reeferdude.com/"><link rel="alternate" hreflang="x-default" href="https://reeferdude.com/"><link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ReeferDude">
+<!-- <meta name="google-site-verification" content="PASTE-CODE-FROM-SEARCH-CONSOLE"> -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://reeferdude.com/#org","name":"ReeferDude","url":"https://reeferdude.com/","logo":"https://reeferdude.com/icon.svg","email":"hello@reeferdude.com","areaServed":"US"},
+{"@type":"WebSite","@id":"https://reeferdude.com/#site","url":"https://reeferdude.com/","name":"ReeferDude","publisher":{"@id":"https://reeferdude.com/#org"},"inLanguage":"en-US","potentialAction":{"@type":"SearchAction","target":"https://reeferdude.com/?q={search_term_string}","query-input":"required name=search_term_string"}},
+{"@type":"WebPage","@id":"https://reeferdude.com/#page","url":"https://reeferdude.com/","name":"ReeferDude.com – Cannabis Grow Tools, Custom Gear Designer & Smoke Shop Finder","isPartOf":{"@id":"https://reeferdude.com/#site"},"about":{"@id":"https://reeferdude.com/#app"},"audience":{"@type":"PeopleAudience","suggestedMinAge":18},"speakable":{"@type":"SpeakableSpecification","cssSelector":["#abouttext","#faq"]}},
+{"@type":"WebApplication","@id":"https://reeferdude.com/#app","name":"ReeferDude","applicationCategory":"LifestyleApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"publisher":{"@id":"https://reeferdude.com/#org"}},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://reeferdude.com/"}]},
+{"@type":"ItemList","name":"ReeferDude portals","itemListElement":[{"@type":"ListItem","position":1,"name":"Dream-It Studio"},{"@type":"ListItem","position":2,"name":"Marketplace"},{"@type":"ListItem","position":3,"name":"Knowledge Grove"},{"@type":"ListItem","position":4,"name":"Grow Command"}]},
+{"@type":"HowTo","name":"How to clean a bong","step":[{"@type":"HowToStep","position":1,"name":"Empty it","text":"Dump the old water."},{"@type":"HowToStep","position":2,"name":"Add cleaner","text":"Add isopropyl alcohol and coarse salt."},{"@type":"HowToStep","position":3,"name":"Shake","text":"Cover the openings and shake well."},{"@type":"HowToStep","position":4,"name":"Rinse and dry","text":"Rinse with warm water and let it dry fully."}]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How many watts of LED light per square foot?","acceptedAnswer":{"@type":"Answer","text":"Roughly 30–40 W of actual draw per sq ft in veg and 40–50 in flower. Check your fixture’s manual."}},
+{"@type":"Question","name":"How do I clean a bong?","acceptedAnswer":{"@type":"Answer","text":"Dump the water, add isopropyl alcohol and coarse salt, shake, rinse well with warm water, and let it dry."}},
+{"@type":"Question","name":"What size grow tent do I need?","acceptedAnswer":{"@type":"Answer","text":"2x2 or 3x3 fits one or two plants and 4x4 fits about four. Leave room to move, and check local laws."}},
+{"@type":"Question","name":"What’s the best soil mix?","acceptedAnswer":{"@type":"Answer","text":"Well-draining soil, often peat or coco with perlite and compost, with a slightly acidic pH."}},
+{"@type":"Question","name":"What is hemp vs. marijuana?","acceptedAnswer":{"@type":"Answer","text":"Both are cannabis. Hemp is legally defined by very low THC (under 0.3% in the US federal definition), and rules differ by place."}},
+{"@type":"Question","name":"How do I start low with edibles?","acceptedAnswer":{"@type":"Answer","text":"Start with a small dose, wait at least two hours, and don’t redose early. Talk to a doctor about medications."}}]}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Outfit:wght@400;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070510;--g:#7CFF8A;--mint:#A6FFAE;--au:#FFD36B;--vi:#C69BFF;--pk:#FF8AD8;--ink:#E3E6FF;--ln:#E3E6FF;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#24103f,var(--bg) 70%);color:var(--ink);font-family:Outfit,"Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--au);outline-offset:2px}
+.btn{background:var(--g);color:#0b1a0d;border:3px solid var(--ln);border-radius:14px 4px 14px 4px;padding:.55rem 1rem;font-weight:600;box-shadow:4px 4px 0 var(--ln);text-decoration:none;display:inline-block}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ln)}.btn.v{background:var(--vi)}
+#stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#7CFF8A99,transparent),radial-gradient(1px 1px at 40% 80%,#FFD36B99,transparent),radial-gradient(1.5px 1.5px at 85% 20%,#fff8,transparent);background-size:300px 300px}
+header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:4;text-align:center;padding:.5rem;pointer-events:none}
+header h1{font-size:clamp(1.1rem,4.5vw,2rem);letter-spacing:.12em;color:var(--au);text-shadow:0 0 14px #FFD36B88}
+#hero{position:fixed;left:50%;top:50%;transform:translate(-50%,-52%);width:min(300px,78vw);text-align:center;pointer-events:none;z-index:1}
+#smoke{min-height:3.4em;color:var(--mint);font-weight:600;transition:opacity .5s}
+#sm{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.bub{position:absolute;left:0;top:0;width:96px;height:96px;border-radius:50%;border:3px solid var(--ln);background:#ffffff14;backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.72rem;font-weight:600;text-align:center;user-select:none;box-shadow:5px 5px 0 #7CFF8A99;touch-action:none;z-index:2}
+.bub b{font-size:1.8rem;line-height:1}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:.5rem .6rem calc(.4rem + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+#bar input{flex:1;min-width:0;max-width:480px;background:#140c26e6;border:3px solid var(--ln);border-radius:14px;padding:.55rem .8rem}
+#fine{width:100%;text-align:center;font-size:.72rem;opacity:.7}
+.panel{position:fixed;inset:0;z-index:20;background:#0a0618f5;overflow:auto;padding:calc(1rem + env(safe-area-inset-top,0px)) 1rem 6rem;display:none}
+.panel.on{display:block;animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.95);opacity:0}}
+.in{max-width:760px;margin:0 auto}.x{float:right}
+.box{border:3px solid var(--ln);border-radius:18px 4px 18px 4px;background:#ffffff10;padding:1rem;margin:.8rem 0}
+label{display:block;margin:.5rem 0 .2rem;font-weight:600}input[type=range]{width:100%}
+input[type=text],input[type=number],input[type=email],select{width:100%;background:#1b1230;border:2px solid var(--ln);border-radius:10px;padding:.5rem}
+details{border-bottom:1px solid #fff3;padding:.5rem 0}summary{cursor:pointer;font-weight:600}
+.ad{border:2px dashed var(--vi);border-radius:12px;padding:.6rem;text-align:center;font-size:.8rem;opacity:.8;margin:.8rem 0}
+#gate{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;color:#fff}
+#ig{position:absolute;inset:0;width:100%;height:100%}
+#isl{position:absolute;inset:0;perspective:900px;pointer-events:none}
+.isl{position:absolute;opacity:0;animation:fadeIn 1.4s ease-out 3s forwards,drift 7s ease-in-out 3s infinite}
+.isl svg{width:100%;height:auto;overflow:visible;fill:rgba(166,255,174,.07);stroke:#A6FFAE;stroke-width:1.6;filter:drop-shadow(0 0 7px #7CFF8A)}
+.isl.bg{left:7%;top:30%;width:clamp(70px,16vw,140px)}.isl.bg svg{animation:spinY 14s linear infinite}
+.isl.tn{right:7%;top:36%;width:clamp(80px,18vw,150px);animation-delay:3.3s,3.3s}
+.isl.lf{width:min(62vw,430px);left:calc(50% - min(31vw,215px));top:6%;animation-delay:3.6s,3.6s}.isl.lf svg{stroke:#FFD36B;fill:rgba(255,211,107,.05);filter:drop-shadow(0 0 9px #FF7A1A)}
+@keyframes fadeIn{to{opacity:.85}}@keyframes drift{50%{transform:translateY(-14px)}}@keyframes spinY{to{transform:rotateY(360deg)}}
+#imid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:1rem;margin-top:6vh}
+#ico{width:96px;height:96px;opacity:0;fill:none;stroke:#A6FFAE;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 0 8px #7CFF8A);animation:coalesce 1.3s ease-out 4s forwards}
+@keyframes coalesce{from{opacity:0;transform:scale(.2);filter:blur(14px)}to{opacity:1;transform:scale(1);filter:drop-shadow(0 0 8px #7CFF8A)}}
+#itxt{font-family:Jost,Futura,"Century Gothic",system-ui,sans-serif;font-weight:500;font-size:clamp(1.1rem,4.6vw,1.8rem);max-width:24ch;min-height:4.2em;margin:0;text-shadow:0 0 8px #000,0 0 20px #000,0 0 34px #000c;letter-spacing:.02em}
+#gctl{max-width:36ch}#gctl p{font-size:.85rem;opacity:.75;margin:0 0 .8rem}
+#gate #snd{position:absolute;top:calc(.7rem + env(safe-area-inset-top,0px));right:.7rem;z-index:3;padding:.3rem .7rem;font-size:.8rem}
+#skip{position:absolute;bottom:calc(.8rem + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:none;border:0;color:#E3E6FF;opacity:.6;text-decoration:underline;z-index:3}
+#gate.skip .isl{animation:none;opacity:.85}#gate.skip #ico{animation:none;opacity:1;transform:none;filter:drop-shadow(0 0 8px #7CFF8A)}
+@media (prefers-reduced-motion:reduce){.isl{opacity:.85!important}#ico{opacity:1!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{height:100%;height:100dvh}:root{--b:clamp(78px,19vw,112px)}
+.bub{width:var(--b);height:var(--b);font-size:clamp(.62rem,2.2vw,.8rem)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kb{position:absolute;left:-9999px;top:3rem;margin:0;padding:0;list-style:none;display:flex;gap:.4rem;flex-wrap:wrap}.kb:focus-within{left:.5rem;z-index:6}
+.skip{position:fixed;left:.5rem;top:-4rem;z-index:80;background:var(--g);color:#0b1a0d;padding:.5rem .8rem;border-radius:8px}.skip:focus{top:.5rem}
+#jst,#sst{min-height:1.3em;color:var(--mint)}#inst{display:none}
+@media (max-width:480px){.btn{padding:.5rem .75rem}#bar input{flex:1 1 100%;max-width:none}#fine{font-size:.66rem}.panel{padding-left:.7rem;padding-right:.7rem}}
+@media (min-width:900px){#hero{width:min(380px,30vw)}.in{max-width:860px}}
+@media (max-height:520px){#hero{width:min(190px,24vw)}#smoke,#fine{display:none}header h1{font-size:1rem}}
+@media (forced-colors:active){.btn,.bub{border:2px solid ButtonText}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="stars"></div>
+
+<div id="gate" role="dialog" aria-modal="true" aria-label="Welcome and age check">
+ <canvas id="ig" aria-hidden="true"></canvas>
+ <div id="isl" aria-hidden="true">
+  <div class="isl lf"><svg viewBox="0 0 200 200"><path d="M100 190 L100 100"/><path d="M100 100 L88 50 L100 6 L112 50Z"/><path d="M96 112 L58 84 L14 72 L50 98Z"/><path d="M94 124 L52 114 L16 122 L56 136Z"/><path d="M104 112 L142 84 L186 72 L150 98Z"/><path d="M106 124 L148 114 L184 122 L144 136Z"/><path d="M98 104 L66 66 L40 30 L76 70Z"/><path d="M102 104 L134 66 L160 30 L124 70Z"/><path d="M100 60 H124 L130 54 M100 150 H70 L62 158 M100 140 H132"/><g fill="#FFD36B"><circle cx="100" cy="6" r="3"/><circle cx="14" cy="72" r="3"/><circle cx="186" cy="72" r="3"/><circle cx="40" cy="30" r="3"/><circle cx="160" cy="30" r="3"/><circle cx="130" cy="54" r="2.5"/></g></svg></div>
+  <div class="isl bg"><svg viewBox="0 0 100 160"><path d="M40 6 L60 6 L60 80 L88 150 L12 150 L40 80Z"/><path d="M60 40 L84 26"/><path d="M50 80 L50 130"/><path d="M30 118 L70 118"/><ellipse cx="50" cy="150" rx="38" ry="5"/></svg></div>
+  <div class="isl tn"><svg viewBox="0 0 120 140"><path d="M10 40 L60 20 L110 40 L110 120 L60 135 L10 120Z"/><path d="M10 40 L60 58 L110 40 M60 58 L60 135"/><circle cx="60" cy="90" r="10"/><path d="M36 74 L36 112 M84 74 L84 112"/></svg></div>
+ </div>
+ <div id="imid">
+  <svg id="ico" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><path d="M50 8 V92 M50 50 L21 80 M50 50 L79 80"/><path d="M8 50 H20 L26 44 M92 50 H80 L74 44 M50 8 V0"/><g fill="#A6FFAE" stroke="none"><circle cx="26" cy="44" r="2.4"/><circle cx="74" cy="44" r="2.4"/><circle cx="21" cy="80" r="2.4"/><circle cx="79" cy="80" r="2.4"/></g></svg>
+  <p id="itxt" aria-live="polite"></p>
+  <div id="gctl" hidden><p>You must be 18 or older. Cannabis laws vary by place, and following yours is on you.</p><button class="btn" id="enter" type="button">I’m 18+ — enter the session</button></div>
+ </div>
+ <button class="btn v" id="snd" type="button">🔇 Sound off</button>
+ <button id="skip" type="button">Skip intro</button>
+</div>
+
+<header><h1>REEFERDUDE.COM</h1></header>
+
+<main id="main" tabindex="-1">
+<nav id="stage" aria-label="Portals"></nav>
+<div id="hero">
+ <svg viewBox="0 0 200 250" role="img" aria-label="GanjaGroot, the cannabis guardian, smoking a blunt" style="width:100%;max-height:42vh">
+  <defs><radialGradient id="bud"><stop offset="0" stop-color="#9dff6a"/><stop offset="1" stop-color="#2f8a2a"/></radialGradient></defs>
+  <g stroke="#070510" stroke-width="3"><path d="M70 66 C55 28 80 4 100 4 C120 4 145 28 130 66Z" fill="#a35cff"/><circle cx="100" cy="68" r="30" fill="url(#bud)"/><path d="M60 114 C60 96 140 96 140 114 L135 192 C130 226 70 226 65 192Z" fill="url(#bud)"/><path d="M60 120 C30 126 20 154 30 182" fill="none" stroke="#2f8a2a" stroke-width="12" stroke-linecap="round"/><path d="M140 120 C165 130 165 158 150 168" fill="none" stroke="#2f8a2a" stroke-width="12" stroke-linecap="round"/></g>
+  <circle cx="90" cy="66" r="4" fill="#FFD36B"/><circle cx="112" cy="66" r="4" fill="#FFD36B"/>
+  <g fill="#FFD36B"><circle cx="85" cy="134" r="3"/><circle cx="115" cy="150" r="3"/><circle cx="100" cy="178" r="3"/></g>
+  <g transform="rotate(-14 108 82)"><path d="M108 77 L168 75 Q173 82 168 89 L108 87Z" fill="#d9b877" stroke="#070510" stroke-width="2.5"/><path d="M122 77 L124 87 M138 76 L140 88 M154 76 L156 88" stroke="#9a7a3e" stroke-width="1.5"/><ellipse cx="170" cy="82" rx="5" ry="6.5" fill="#ff7a29" stroke="#070510" stroke-width="2"><animate attributeName="fill" values="#ff7a29;#ffd36b;#ff7a29" dur="1.6s" repeatCount="indefinite"/></ellipse></g><circle id="tip" cx="170" cy="62" r="1" fill="none"/>
+ </svg>
+ <div id="smoke" aria-live="polite"></div>
+</div>
+<canvas id="sm" aria-hidden="true"></canvas>
+<h2 class="sr">About ReeferDude</h2><p class="sr" id="abouttext">ReeferDude is a cannabis and hemp hub for adults 18 and over. Design a custom bong and decal, plan a grow room, read quick answers, and find gear from trusted shops. Nothing here is medical or legal advice.</p>
+<ul class="kb" aria-label="Portal shortcuts"><li><button class="btn" data-open="studio">Dream-It Studio</button></li><li><button class="btn" data-open="market">Marketplace</button></li><li><button class="btn" data-open="grove">Knowledge Grove</button></li><li><button class="btn" data-open="grow">Grow Command</button></li></ul>
+</main>
+
+<div id="bar" role="contentinfo">
+ <input id="q" type="text" placeholder="Ask GanjaGroot: grow tent size, clean a bong…" aria-label="Search the Knowledge Grove">
+ <button class="btn" id="go">Ask</button><button class="btn v" id="inst" type="button">⬇ Install</button><button class="btn v" id="puff" aria-label="Puff again">💨 Puff</button><button class="btn v" id="mic" aria-label="Voice search">🎤</button>
+ <div id="fine">18+ · Some links are affiliate links, so we may earn a commission at no cost to you · Check your local laws</div>
+</div>
+
+<section class="panel" id="p-studio"><div class="in"><button class="btn x" data-close>Close</button>
+ <h2>🧪 Dream-It Studio</h2><p>Sketch a custom bong and decal, then find a shop that carries something close.</p>
+ <div class="box"><svg id="bong" viewBox="0 0 300 330" style="width:100%;height:320px;touch-action:none" role="img" aria-label="Your custom bong"></svg>
+ <label>Height <input type="range" id="h" min="160" max="290" value="230"></label>
+ <label>Shape <select id="shape"><option value="beaker">Beaker</option><option value="bubble">Bubble</option><option value="straight">Straight tube</option></select></label>
+ <label>Glass color <input type="color" id="gc" value="#7CFF8A"></label>
+ <label>Decal text or emoji (drag it on the glass) <input type="text" id="dt" value="🌿 420"></label>
+ <label>Decal color <input type="color" id="dc" value="#FFD36B"></label>
+ <p><button class="btn" id="findit" type="button">Find something like this</button> <button class="btn v" id="savedes" type="button">Save this design</button></p><p id="sst" role="status"></p></div></div></section>
+
+<section class="panel" id="p-market"><div class="in"><button class="btn x" data-close>Close</button>
+ <h2>🛒 Marketplace</h2><p>Hand-picked shops. You check out on their site, and they ship it.</p>
+ <div id="cards"></div>
+ <div class="ad" id="adslot" role="complementary" aria-label="Advertisement">Ad space</div></div></section>
+
+<section class="panel" id="p-grove"><div class="in"><button class="btn x" data-close>Close</button>
+ <h2>📚 Knowledge Grove</h2><input type="text" id="fq" placeholder="Filter answers…" aria-label="Filter answers">
+ <div class="box" id="faq"></div>
+ <div class="box"><h3>Get the free grow-room cheat sheet</h3><p>Join the list and we’ll send tips and drops.</p>
+ <label for="em">Email</label><input type="email" id="em" autocomplete="email" placeholder="you@email.com"><p><button class="btn" id="join" type="button">Join the list</button></p><p id="jst" role="status"></p></div></div></section>
+
+<section class="panel" id="p-grow"><div class="in"><button class="btn x" data-close>Close</button>
+ <h2>🏡 Grow Command</h2>
+ <div class="box"><label>Width (ft) <input type="number" id="gw" value="4" min="1"></label><label>Length (ft) <input type="number" id="gl" value="4" min="1"></label>
+ <label>Stage <select id="gs"><option value="35">Veg</option><option value="45" selected>Flower</option></select></label>
+ <p><button class="btn" id="gc2">Calculate</button></p><div id="gout"></div></div>
+ <p><small>Rule-of-thumb numbers. Check your fixture and fan specs, and local laws on growing.</small></p></div></section>
+
+<script src="config.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const CFG=window.RD_CONFIG||{};let sb=null;
+function db(){if(!sb&&CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);return sb}
+async function save(t,row){const c=db();if(!c)return{ok:false,off:true};const r=await c.from(t).insert(row);return{ok:!r.error,msg:r.error&&r.error.message}}
+if(CFG.plausibleDomain&&navigator.doNotTrack!=='1'){const s=document.createElement('script');s.defer=true;s.src='https://plausible.io/js/script.js';s.dataset.domain=CFG.plausibleDomain;document.head.appendChild(s)}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('#inst').style.display='inline-block'});
+$('#inst').onclick=()=>{if(dip){dip.prompt();dip=null;$('#inst').style.display='none'}};
+
+/* PASTE YOUR AFFILIATE LINKS HERE once approved */
+const AFF=Object.assign({glass:"#",tents:"#",vapes:"#",bongs:"#"},CFG.affiliates||{});
+const CARDS=[["🫧","Glass &amp; bongs","Daily High Club, World of Bongs, Grasscity","glass"],["⛺","Grow tents &amp; lights","Gorilla Grow Tent and more","tents"],["💨","Vaporizers","Herbalize Store and more","vapes"],["🧩","Grinders, papers &amp; extras","Accessories from trusted smoke shops","bongs"]];
+$('#cards').innerHTML=CARDS.map(c=>`<div class="box"><h3>${c[0]} ${c[1]}</h3><p>${c[2]}</p><a class="btn" rel="sponsored noopener" target="_blank" href="${AFF[c[3]]}">Shop now</a></div>`).join('');
+const FAQ=[["How many watts of LED light per square foot?","Roughly 30–40 W of actual draw per sq ft in veg and 40–50 in flower. Check your fixture’s manual."],["How do I clean a bong?","Dump the water, add isopropyl alcohol and coarse salt, shake, rinse well with warm water, and let it dry."],["What size grow tent do I need?","2x2 or 3x3 fits one or two plants and 4x4 fits about four. Leave room to move, and check local laws."],["What’s the best soil mix?","Well-draining soil, often peat or coco with perlite and compost, with a slightly acidic pH."],["What is hemp vs. marijuana?","Both are cannabis. Hemp is legally defined by very low THC (under 0.3% in the US federal definition), and rules differ by place."],["How do I start low with edibles?","Start with a small dose, wait at least two hours, and don’t redose early. Talk to a doctor about medications."]];
+function renderFaq(f=''){$('#faq').innerHTML=FAQ.filter(x=>(x[0]+x[1]).toLowerCase().includes(f.toLowerCase())).map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')||'<p>Nothing yet. Try another word.</p>'}renderFaq();
+$('#fq').oninput=e=>renderFaq(e.target.value);
+const tips=["Fact: trichomes are the crystal glands that hold the resin.","Tip: design a bong in the Studio, then find a shop for it.","Hustle: custom decals are the cheapest flex there is.","Tip: the Grow Command calculator sizes your lights.","Pun: I’m rooting for you."];let ti=0;
+function puff(){const s=$('#smoke');s.style.opacity=0;setTimeout(()=>{s.textContent='💨 '+tips[ti++%tips.length];s.style.opacity=1},500)}setInterval(puff,5000);puff();
+let opener=null;
+function open(id){const p=$('#p-'+id);if(!p)return;opener=document.activeElement;document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));p.classList.add('on');p.scrollTop=0;const c=p.querySelector('[data-close]');if(c)c.focus();if(window.plausible)window.plausible('open',{props:{portal:id}})}
+function closeAll(){document.querySelectorAll('.panel.on').forEach(p=>p.classList.remove('on'));if(opener&&opener.focus)opener.focus()}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));
+document.querySelectorAll('.panel').forEach(p=>{const h=p.querySelector('h2');p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');if(h){h.id=p.id+'-t';p.setAttribute('aria-labelledby',h.id)}});
+addEventListener('keydown',e=>{const p=document.querySelector('.panel.on');if(!p)return;if(e.key==='Escape'){closeAll();return}
+ if(e.key==='Tab'){const f=[...p.querySelectorAll('button,a[href],input,select,textarea')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+$('#join').onclick=async()=>{const m=$('#em').value.trim(),st=$('#jst');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){st.textContent='Enter a valid email.';return}
+ const r=await save('subscribers',{email:m});if(r.ok)st.textContent='You’re on the list. Welcome to the session.';else if(r.off)location.href='mailto:'+(CFG.contactEmail||'hello@reeferdude.com')+'?subject=Join%20the%20list&body='+encodeURIComponent(m);else st.textContent='That email may already be on the list.'};
+$('#savedes').onclick=async()=>{const row={shape:$('#shape').value,height:+$('#h').value,glass:$('#gc').value,decal:$('#dt').value.slice(0,40),decal_color:$('#dc').value},st=$('#sst');
+ const r=await save('designs',row);if(r.ok)st.textContent='Design saved.';else{try{localStorage.setItem('rd_design',JSON.stringify(row));st.textContent='Saved on this device.'}catch(e){st.textContent='Couldn’t save here.'}}};
+const QS=new URLSearchParams(location.search).get('q');if(QS)$('#q').value=QS.slice(0,120);
+if(CFG.adHtml){const a=$('#adslot');a.textContent='';a.appendChild(document.createRange().createContextualFragment(CFG.adHtml))}
+
+/* the first five seconds */
+const ig=$('#ig'),ic=ig.getContext('2d'),t0=performance.now(),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let iOn=true,hum=null,ac=null,ageOK=false,typed=false,typeTimer=null;try{ageOK=!!localStorage.getItem('rd18')}catch(e){}
+const COL=[[120,50,200],[60,220,90],[255,122,26],[150,60,220],[40,200,120],[255,150,40],[100,40,180],[90,240,130],[255,100,30]];
+const BL=COL.map((c,i)=>({c:c,a:i*.7,w:(i%2?1:-1)*(.00018+i*.00003),d:.12+((i*37)%10)/22,r:.22+((i*13)%7)/30,s:1000+i*190}));
+function fitI(){ig.width=innerWidth;ig.height=innerHeight}addEventListener('resize',fitI);fitI();
+let skipAt=0;
+function frame(now){if(!iOn)return;const T=RM?6000:(skipAt?6000:Math.max(0,now-t0)),W=ig.width,H=ig.height,x0=W/2,y0=H/2,m=Math.min(W,H);
+ ic.globalCompositeOperation='source-over';ic.fillStyle='#000';ic.fillRect(0,0,W,H);
+ const zoom=1+Math.max(0,Math.min(1,(T-3000)/1000))*.3+Math.max(0,T-4000)*.00002;
+ const ea=Math.min(1,T/900),er=(8+3*Math.sin(T/260))*ea*(T>3500?1+(T-3500)/900:1);
+ ic.globalCompositeOperation='lighter';
+ BL.forEach(b=>{const k=Math.max(0,Math.min(1,(T-b.s)/2400)),e=1-Math.pow(1-k,3);if(e<=0)return;
+  const ang=b.a+T*b.w*2.2,dist=e*b.d*m*zoom,x=x0+Math.cos(ang)*dist,y=y0+Math.sin(ang)*dist*.8,r=Math.max(1,e*b.r*m*zoom),g=ic.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,'rgba('+b.c+',.34)');g.addColorStop(1,'rgba('+b.c+',0)');ic.fillStyle=g;ic.beginPath();ic.arc(x,y,r,0,6.3);ic.fill()});
+ const eg=ic.createRadialGradient(x0,y0,0,x0,y0,er*3);eg.addColorStop(0,'rgba(255,200,110,'+ea+')');eg.addColorStop(.4,'rgba(255,122,26,'+ea*.7+')');eg.addColorStop(1,'rgba(255,122,26,0)');ic.fillStyle=eg;ic.beginPath();ic.arc(x0,y0,er*3,0,6.3);ic.fill();
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const LINE='You made it. Welcome to the session. Tell me... what’s the vision?';
+function typeDone(){typed=true;$('#skip').hidden=true;if(ageOK)setTimeout(enter,1500);else{$('#gctl').hidden=false;$('#enter').focus()}}
+function typeNext(i){if(typed)return;$('#itxt').textContent=LINE.slice(0,i);if(i>=LINE.length){typeDone();return}
+ const c=LINE[i-1]||'';typeTimer=setTimeout(()=>typeNext(i+1),26+Math.random()*48+('.?'.includes(c)?230:c===','?110:0))}
+if(RM){$('#gate').classList.add('skip');$('#itxt').textContent=LINE;typeDone()}else typeTimer=setTimeout(()=>typeNext(1),4800);
+$('#skip').onclick=()=>{skipAt=1;clearTimeout(typeTimer);$('#gate').classList.add('skip');$('#itxt').textContent=LINE;typed=true;typeDone()};
+$('#snd').onclick=()=>{if(hum){humStop();return}try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain(),T=ac.currentTime;o.frequency.value=55;o2.frequency.value=110;g.gain.value=0;g2.gain.value=.25;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);o.start();o2.start();g.gain.linearRampToValueAtTime(.16,T+2);g.gain.linearRampToValueAtTime(.28,T+4.5);g.gain.linearRampToValueAtTime(.13,T+6);hum={o:o,o2:o2,g:g};$('#snd').textContent='🔊 Sound on'}catch(e){}};
+function humStop(){if(!hum)return;const T=ac.currentTime;hum.g.gain.linearRampToValueAtTime(0,T+.6);hum.o.stop(T+.7);hum.o2.stop(T+.7);hum=null;$('#snd').textContent='🔇 Sound off'}
+function enter(){if(!iOn)return;iOn=false;humStop();try{localStorage.setItem('rd18','1')}catch(e){}const g=$('#gate');g.style.transition='opacity .8s';g.style.opacity=0;setTimeout(()=>{g.style.display='none'},800);init();if($('#q').value)setTimeout(ask,900)}
+$('#enter').onclick=enter;
+/* floating portals, born from the blunt's smoke */
+const DEFS=[["🧪","Dream-It Studio","studio"],["🛒","Marketplace","market"],["📚","Knowledge Grove","grove"],["🏡","Grow Command","grow"]];let B=[],started=false,P=[],R=48;
+const cv=$('#sm'),cx=cv.getContext('2d');
+function fit(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',fit);fit();
+function tipPos(){const r=$('#tip').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
+function emit(n,x,y,big){for(let i=0;i<n;i++)P.push({x:x+(Math.random()-.5)*6,y:y,vx:(Math.random()-.5)*(big?3.2:.6),vy:-(big?Math.random()*2.2+.3:Math.random()*.8+.4),r:big?10+Math.random()*14:5+Math.random()*5,a:big?.5:.28,g:Math.random()<.35})}
+function launch(){const n=performance.now(),t=tipPos();B.forEach((o,i)=>{o.birth=n+i*800;o.born=false;o.s=0;o.x=t[0];o.y=t[1];o.vx=0;o.vy=0;o.drag=false;o.e.style.opacity=0;o.e.style.pointerEvents='none'})}
+function init(){if(started)return;started=true;const st=$('#stage');
+ DEFS.forEach((d,i)=>{const e=document.createElement('button');e.className='bub';e.setAttribute('aria-haspopup','dialog');e.setAttribute('aria-label',d[1]);e.innerHTML='<b>'+d[0]+'</b>'+d[1];e.style.opacity=0;st.appendChild(e);
+  const o={e:e,x:0,y:0,vx:0,vy:0,id:d[2],drag:false,m:0,born:false,s:0,birth:0,ang:(i*90-135+Math.random()*30)*Math.PI/180};B.push(o);let lx,ly,lt;
+  e.onpointerdown=v=>{if(!o.born)return;o.drag=true;o.m=0;lx=v.clientX;ly=v.clientY;lt=performance.now();e.setPointerCapture(v.pointerId)};
+  e.onpointermove=v=>{if(!o.drag)return;const dx=v.clientX-lx,dy=v.clientY-ly,dt=Math.max(1,performance.now()-lt);o.x+=dx;o.y+=dy;o.m+=Math.abs(dx)+Math.abs(dy);o.vx=dx/dt*16;o.vy=dy/dt*16;lx=v.clientX;ly=v.clientY;lt=performance.now()};
+  e.onpointerup=()=>{o.drag=false;if(o.m<6&&o.s>.6)open(o.id)};e.onkeydown=v=>{if(v.key==='Enter'&&o.s>.6)open(o.id)}});
+ launch();requestAnimationFrame(tick)}
+function tick(now){const W=innerWidth,H=$('#bar').getBoundingClientRect().top-4,t=tipPos();R=B.length?(B[0].e.offsetWidth/2||48):48;
+ if(Math.random()<.5)emit(1,t[0],t[1],false);
+ B.forEach(o=>{
+  if(!o.born){o.x=t[0];o.y=t[1];if(now>=o.birth){o.born=true;o.bt=now;o.vx=Math.cos(o.ang)*2.6;o.vy=Math.sin(o.ang)*2.6-.6;emit(26,t[0],t[1],true)}return}
+  o.s=Math.min(1,(now-o.bt)/1000);o.e.style.opacity=o.s;o.e.style.pointerEvents=o.s>.5?'auto':'none';
+  if(!o.drag){o.x+=o.vx;o.y+=o.vy;const s=Math.hypot(o.vx,o.vy);if(s>5){o.vx*=.97;o.vy*=.97}if(s<.6){o.vx+=(Math.random()-.5)*.2;o.vy+=(Math.random()-.5)*.2}}
+  if(o.x<R){o.x=R;o.vx=Math.abs(o.vx)}if(o.x>W-R){o.x=W-R;o.vx=-Math.abs(o.vx)}if(o.y<R+24){o.y=R+24;o.vy=Math.abs(o.vy)}if(o.y>H-R){o.y=H-R;o.vy=-Math.abs(o.vy)}});
+ for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.born||!b.born)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<2*R&&d>0){const nx=dx/d,ny=dy/d,ov=(2*R-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;const p=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;a.vx-=p*nx;a.vy-=p*ny;b.vx+=p*nx;b.vy+=p*ny}}
+ B.forEach(o=>{const sc=o.born?(.3+.7*o.s):0.3;o.e.style.transform='translate('+(o.x-R)+'px,'+(o.y-R)+'px) scale('+sc+')'});
+ cx.clearRect(0,0,cv.width,cv.height);
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx+Math.sin(p.y/30)*.25;p.y+=p.vy;p.vx*=.985;p.r+=.22;p.a-=.0032;if(p.a<=0||P.length>320&&i<P.length-320){P.splice(i,1);continue}
+  const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);const c=p.g?'166,255,174':'227,230,255';g.addColorStop(0,'rgba('+c+','+p.a+')');g.addColorStop(1,'rgba('+c+',0)');cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.3);cx.fill()}
+ requestAnimationFrame(tick)}
+$('#puff').onclick=()=>{if(started){const t=tipPos();emit(30,t[0],t[1],true);launch()}};
+/* ask bar */
+function ask(){const v=$('#q').value.trim();if(!v)return;$('#fq').value=v;renderFaq(v);open('grove');$('#q').value=''}
+$('#go').onclick=ask;$('#q').onkeydown=e=>{if(e.key==='Enter')ask()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#mic').onclick=()=>{if(!SR){alert('Voice search needs Chrome or Safari.');return}const r=new SR();r.lang='en-US';r.onresult=e=>{$('#q').value=e.results[0][0].transcript;ask()};r.start()};
+/* studio */
+let sx=150,sy=190;
+function bong(){const h=+$('#h').value,c=$('#gc').value,sh=$('#shape').value,top=320-h;let body;
+ if(sh==='bubble')body=`<circle cx="150" cy="240" r="65" fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="4"/><rect x="132" y="${top}" width="36" height="${180-top}" fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="4"/>`;
+ else if(sh==='straight')body=`<rect x="110" y="${top}" width="80" height="${310-top}" rx="14" fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="4"/>`;
+ else body=`<path d="M128 ${top} L172 ${top} L172 ${290-h*.45} L215 310 L85 310 L128 ${290-h*.45}Z" fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="4"/>`;
+ $('#bong').innerHTML=`${body}<path d="M172 ${top+40} L225 ${top+10}" stroke="${c}" stroke-width="10" stroke-linecap="round"/><text id="dec" x="${sx}" y="${sy}" text-anchor="middle" font-size="28" font-weight="800" fill="${$('#dc').value}" stroke="#070510" stroke-width="1.5" style="cursor:grab">${$('#dt').value.replace(/[<&]/g,'')}</text>`}
+function lab(){bong();$('#bong').setAttribute('aria-label','Custom bong, '+$('#shape').value+' shape, decal '+$('#dt').value)}['h','shape','gc','dt','dc'].forEach(i=>$('#'+i).oninput=lab);lab();
+let dr=false;const sv=$('#bong');const pt=e=>{const r=sv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*330]};
+sv.onpointerdown=e=>{if(e.target.id==='dec'){dr=true;sv.setPointerCapture(e.pointerId)}};sv.onpointermove=e=>{if(dr){[sx,sy]=pt(e);const d=$('#dec');d.setAttribute('x',sx);d.setAttribute('y',sy)}};sv.onpointerup=()=>dr=false;
+$('#findit').onclick=()=>open('market');
+/* grow calc */
+$('#gc2').onclick=()=>{const w=+$('#gw').value,l=+$('#gl').value,a=w*l,watts=Math.round(a*(+$('#gs').value)),vol=a*8;
+ $('#gout').innerHTML=`<div class="box"><b>${a} sq ft</b><br>LED draw target: about <b>${watts} W</b><br>Exhaust fan: about <b>${Math.round(vol/5)}–${Math.round(vol/3)} CFM</b> (swap the room air every 3–5 min)<br>Plants: about ${Math.max(1,Math.floor(a/4))} at 4 sq ft each.</div>`};
+</script>
+<noscript><p style="padding:5rem 1rem">ReeferDude needs JavaScript. It offers cannabis grow tools, a custom gear designer and a guide to shops. 18+ only.</p></noscript>
+</body></html>
