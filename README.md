@@ -1,12 +1,10 @@
 
 <div align="center">
 
-# 🌿⚡ REEFERDUDE × POTGROWHUB ⚡🌿
+# 🌿⚡ REEFERDUDE ⚡🌿
 
 ### *The Universal Socket for Cannabis*
-
-#### 📚 Master README — The Complete 64-Section Edition
-
+%
 <img src="https://img.shields.io/badge/🌿_BORN_OF_EARTH-0B3D2E?style=for-the-badge" alt="Born of Earth" />
 <img src="https://img.shields.io/badge/⚡_FORGED_IN_CODE-FFBF00?style=for-the-badge" alt="Forged in Code" />
 <img src="https://img.shields.io/badge/🔌_PLUG._PLAY._PUFF._REPEAT.-00D26A?style=for-the-badge" alt="Plug Play Puff Repeat" />
